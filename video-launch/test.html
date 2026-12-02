@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Studio test</title>
+<style>
+  :root { --canvas: #090c12; --accent: #e8c88b; --text: #eef1f8; }
+  @font-face { font-family: 'Manrope'; font-weight: 700; src: url(../public/fonts/manrope-3.woff2) format('woff2'); }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--canvas); }
+  #pill { position: absolute; left: 960px; top: 540px; height: 140px; border-radius: 70px; background: var(--accent); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .mask { display: inline-block; overflow: hidden; height: 110px; line-height: 110px; padding: 0 12px; }
+  .word { display: inline-block; font: 700 84px Manrope; color: var(--canvas); }
+</style>
+<script src="test-timeline.js"></script><script src="engine.js"></script>
+</head><body>
+<div id="pill"><span class="mask"><span class="word" id="w1">Studio</span></span><span class="mask"><span class="word" id="w2">ready.</span></span></div>
+<script>
+  const T = window.TIMELINE, C = T.cues, b = E.b;
+  let textW = 0;
+  // Pure function of t: a dot springs up, then stretches into a pill; words rise out of masks.
+  function layout(t) {
+    const appear = E.spring(t, b(C.dot), { zeta: 0.42, freq: 2.2 });
+    const stretch = E.spring(t, b(C.stretch), { zeta: 0.45, freq: 1.8 });
+    const size = 140 * appear;
+    const width = size + (textW + 80 - 140) * stretch;
+    const words = [C.word1, C.word2].map(c => 110 * (1 - E.spring(t, b(c), { zeta: 0.55, freq: 2.4 })));
+    return { size, width, words };
+  }
+  function apply(s) {
+    const pill = document.getElementById('pill');
+    pill.style.width = `${Math.max(0, s.width)}px`; pill.style.height = `${s.size}px`;
+    pill.style.transform = `translate(${-s.width / 2}px, ${-s.size / 2}px)`; pill.style.borderRadius = `${s.size / 2}px`;
+    ['w1', 'w2'].forEach((id, i) => { document.getElementById(id).style.transform = `translateY(${s.words[i]}px)`; });
+  }
+  window.seek = t => apply(layout(t));
+  // Fastest edge movement in px per frame, used to pick subframes.
+  window.speedAt = t => { const a = layout(t), c = layout(t + 1 / T.fps); return Math.max(Math.abs(c.width - a.width) / 2, Math.abs(c.size - a.size) / 2, ...a.words.map((w, i) => Math.abs(c.words[i] - w))); };
+  E.boot(['700 84px Manrope'], [], () => { textW = E.textWidth('Studio ready.', '700 84px Manrope') + 48; window.seek(0); });
+</script>
+</body></html>

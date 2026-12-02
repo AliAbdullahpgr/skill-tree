@@ -1,0 +1,405 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SkillWeave launch</title>
+<style>
+  :root {
+    --canvas: #090c12; --accent: #e8c88b; --text: #eef1f8; --muted: #9faec5; --blue: #a5caff;
+    --card-border: 1px solid #a9b8d222; --card-radius: 20px; --card-shadow: 0 12px 32px rgba(21,32,27,.08);
+  }
+  @font-face { font-family: 'Manrope'; font-weight: 400; src: url(../public/fonts/manrope-0.woff2) format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-weight: 600; src: url(../public/fonts/manrope-2.woff2) format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-weight: 700; src: url(../public/fonts/manrope-3.woff2) format('woff2'); }
+  @font-face { font-family: 'Marcellus'; font-weight: 400; src: url(../public/fonts/marcellus-4.woff2) format('woff2'); }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--canvas); }
+  #stage { position: absolute; inset: 0; background: var(--canvas); overflow: hidden; }
+  /* A soft 5% accent tint behind whatever the camera centres on (canvas, not UI). */
+  #tint { position: absolute; inset: 0; background: radial-gradient(ellipse 55% 60% at 50% 50%, rgba(232,200,139,.05), rgba(232,200,139,0) 70%); }
+  #world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #card { position: absolute; left: 160px; top: 90px; width: 1600px; height: 900px; border-radius: var(--card-radius); border: var(--card-border); box-shadow: var(--card-shadow); overflow: hidden; background: var(--canvas); display: none; }
+  .shot { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; display: none; }
+  .crop { position: absolute; display: none; background-repeat: no-repeat; border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.6); }
+  #morph { position: absolute; display: none; border: 3px solid var(--accent); background: rgba(232,200,139,.10); border-radius: 16px; }
+  #ring { position: absolute; display: none; border-radius: 50%; border: 4px solid var(--accent); }
+  #burstRing { position: absolute; display: none; border-radius: 50%; border: 6px solid var(--accent); }
+  #cursor { position: absolute; left: 0; top: 0; width: 22px; height: 32px; display: none; transform-origin: 2px 2px; }
+  .pill { position: absolute; display: none; overflow: hidden; background: var(--accent); }
+  .pill .reveal { position: absolute; width: 1600px; height: 900px; }
+  .pill .cover { position: absolute; inset: 0; background: var(--accent); transform-origin: 50% 0; }
+  .mask { position: absolute; overflow: hidden; }
+  .mask > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+  #keycap { position: absolute; display: none; width: 260px; height: 260px; border-radius: 44px; background: #1b2330; border: 3px solid #a5caff66; box-shadow: 0 16px 0 #0d121a, 0 30px 70px rgba(0,0,0,.6); color: var(--text); font: 700 170px Manrope; line-height: 250px; text-align: center; }
+  #end { position: absolute; inset: 0; display: none; transform-origin: 960px 540px; }
+</style>
+<script src="timeline.js"></script><script src="engine.js"></script>
+</head><body>
+<div id="stage">
+  <div id="tint"></div>
+  <div id="world">
+    <div id="card"><div id="shots"></div><div id="crops"></div><div id="morph"></div><div id="burstRing"></div><div id="ring"></div>
+      <svg id="cursor" viewBox="0 0 22 32"><path d="M2 2 L2 26 L8 20 L12.5 30 L16.5 28.2 L12 18.5 L20 18.5 Z" fill="#fff" stroke="#090c12" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div id="pill" class="pill"><img class="reveal" id="pillReveal"><div class="cover" id="pillCover"></div></div>
+  <div id="label" class="pill"></div>
+  <div id="keycap">/</div>
+  <div id="end"></div>
+  <div id="texts"></div>
+</div>
+<script>
+const T = window.TIMELINE, C = T.cues, b = E.b, FPS = T.fps;
+const SHOTS = ['landing', 'backend', 'rate-0', 'rate-1', 'rate-2', 'rate-3', 'locked-card', 'locked-know', 'unlock', 'search', 'library', 'history', 'learn'];
+const K = 1600 / 1920, CARD = { x: 160, y: 90, w: 1600, h: 900 }, FULL = { cx: 960, cy: 540, z: 1 };
+const sec = name => b(C[name]);
+let M; // measured rects (measure.json), loaded in setup
+const imgs = {}, crops = {}, words = {};
+
+// ---------- geometry helpers ----------
+const S = r => ({ x: CARD.x + r.x * K, y: CARD.y + r.y * K, w: r.w * K, h: r.h * K });          // shot px → stage px
+const P = r => ({ x: r.x * K, y: r.y * K, w: r.w * K, h: r.h * K });                               // shot px → card px
+const center = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+const union = (...rs) => { const x = Math.min(...rs.map(r => r.x)), y = Math.min(...rs.map(r => r.y)); return { x, y, w: Math.max(...rs.map(r => r.x + r.w)) - x, h: Math.max(...rs.map(r => r.y + r.h)) - y }; };
+const one = list => list[0];
+
+// "Pop": a quick, overshooting bump that settles back to 0 (exaggerated scale accents).
+const pop = (t, t0, amount) => { const x = t - t0; return x <= 0 || x > 1.4 ? 0 : amount * Math.exp(-5.5 * x) * Math.sin(13 * x) * 1.35; };
+// Word rise: from below the mask line to rest, then out through the top.
+const rise = (t, tin, tout, h) => {
+  const up = 1 - E.spring(t, tin, { zeta: 0.5, freq: 2.6 });
+  const out = tout == null ? 0 : E.ease.inCubic(E.clamp((t - tout) / 0.28));
+  return h * up - h * 1.1 * out;
+};
+
+// ---------- camera ----------
+let CAM;
+function buildCamera() {
+  const r0 = M['rate-0'], lk = M['locked-card'], kn = M['locked-know'];
+  const FRONT_TOP = S({ x: 690, y: 196, w: 620, h: 340 }), BACK_TOP = S({ x: 330, y: 196, w: 600, h: 340 }), FRONT_WIDE = S({ x: 640, y: 190, w: 700, h: 780 });
+  // Zoomed shots never show past the card edge: clamp the centre so the view stays inside it.
+  const inside = c => c.z < 1.2 ? c : { ...c, cx: E.clamp(c.cx, CARD.x + 960 / c.z, CARD.x + CARD.w - 960 / c.z), cy: E.clamp(c.cy, CARD.y + 540 / c.z, CARD.y + CARD.h - 540 / c.z) };
+  const f = (r, m, z) => inside(E.frame(r, m, z));
+  const push = (key, z) => inside({ ...key, z: key.z * z });
+  const dive = f(FRONT_TOP, 30, 3.0), back = f(BACK_TOP, 30, 3.0);
+  const keys = [
+    { t: 0, ...FULL },
+    { t: sec('s2_dive'), ...dive, dur: b(C.s2_dive_dur), ease: 'outBack' },
+    { t: sec('s2_push'), ...push(dive, 1.07), dur: sec('s2_whip') - sec('s2_push'), ease: 'linear' },
+    { t: sec('s2_whip'), ...back, dur: b(C.s2_whip_dur), ease: 'inOutExpo' },
+    { t: sec('s2_whip') + b(C.s2_whip_dur), ...push(back, 1.06), dur: sec('s2_back') - sec('s2_whip') - b(C.s2_whip_dur), ease: 'linear' },
+    { t: sec('s2_back'), ...dive, dur: b(C.s2_back_dur), ease: 'inOutExpo' },
+    { t: sec('s2_wide'), ...f(FRONT_WIDE, 40, 2.2), dur: b(C.s2_wide_dur), ease: 'inOutCubic' },
+    { t: sec('s3_open'), ...f(S(union(r0.nodes.nextjs, one(r0.card))), 30, 3), dur: b(C.s3_open_dur), ease: 'inOutExpo' },
+    { t: sec('s3_stars'), ...f(S(one(r0.editor)), 60, 3.2), dur: b(C.s3_stars_dur), ease: 'outBack' },
+    { t: sec('s3_save'), ...f(S({ x: 1180, y: 0, w: 740, h: 440 }), 0, 3), dur: b(C.s3_save_dur), ease: 'inOutExpo' },
+    { t: sec('s3_pull'), ...FULL, dur: b(C.s3_pull_dur), ease: 'inOutExpo' },
+    { t: sec('s3_k8s'), ...f(S(union(lk.nodes.kubernetes, one(lk.lockBadges))), 90, 3.2), dur: b(C.s3_k8s_dur), ease: 'outBack' },
+    { t: sec('s4_race1'), ...f(S(lk.nodes.linux), 110, 3), dur: b(C.s4_race_dur), ease: 'outBack' },
+    { t: sec('s4_race2'), ...f(S(lk.nodes.containers), 110, 3), dur: b(C.s4_race_dur), ease: 'outBack' },
+    { t: sec('s4_race3'), ...f(S(lk.nodes.kubernetes), 110, 3), dur: b(C.s4_race_dur), ease: 'outBack' },
+    { t: sec('s4_note'), ...f(S(one(lk.note)), 70, 2.8), dur: b(C.s4_note_dur), ease: 'inOutExpo' },
+    { t: sec('s4_know') + b(0.25), ...f(S(one(kn.note)), 60, 2.6), dur: b(0.5), ease: 'inOutCubic' },
+    { t: sec('s4_burst'), ...FULL, dur: b(C.s4_burst_dur), ease: 'inOutExpo' },
+    { t: sec('s4_push'), ...f(S(one(M.unlock.content)), 80, 1.6), dur: sec('s5_key') - sec('s4_push'), ease: 'inOutCubic' },
+  ];
+  // Montage: hard cuts (instant camera keys on frame-aligned beats), each followed by a slow push.
+  const cut = (name, until, rect, m, zmax) => { const k = f(rect, m, zmax); keys.push({ t: sec(name), ...k, dur: 0 }, { t: sec(name), ...push(k, 1.1), dur: until - sec(name), ease: 'linear' }); };
+  keys.push({ t: sec('s5_key'), ...FULL, dur: 0 });
+  cut('s5_search', sec('s5_library'), S(union(one(M.search.input), one(M.search.rows))), 50, 3);
+  cut('s5_library', sec('s5_history'), S(union(one(M.library.headings), ...M.library.rows.slice(0, 6))), 40, 2.4);
+  cut('s5_history', sec('s5_learn'), S(union(...M.history.rows.slice(0, 4))), 50, 2.4);
+  cut('s5_learn', sec('s5_pull'), S(union(...M.learn.links)), 70, 2.8);
+  keys.push({ t: sec('s5_pull'), ...FULL, dur: b(C.s5_pull_dur), ease: 'inOutExpo' });
+  CAM = keys;
+}
+
+// ---------- which screenshot(s) the card shows ----------
+function shotsAt(t) {
+  const W = 960; // whip slide distance in card px (the real pan was 60% of the 1920px board)
+  if (t < sec('s1_card') || (t >= sec('s5_key') && t < sec('s5_search')) || t >= sec('s5_shrink')) return [];
+  if (t < sec('s3_swap')) {
+    const p1 = E.ease.inOutExpo(E.clamp((t - sec('s2_whip')) / b(C.s2_whip_dur)));
+    const p2 = E.ease.inOutExpo(E.clamp((t - sec('s2_back')) / b(C.s2_back_dur)));
+    const p = p1 - p2;
+    if (p <= 0) return [{ id: 'landing', dx: 0 }];
+    if (p >= 1) return [{ id: 'backend', dx: 0 }];
+    return [{ id: 'landing', dx: -W * p }, { id: 'backend', dx: W * (1 - p) }];
+  }
+  if (t < sec('s3_star1')) return [{ id: 'rate-0', dx: 0 }];
+  if (t < sec('s3_star2')) return [{ id: 'rate-1', dx: 0 }];
+  if (t < sec('s3_star3')) return [{ id: 'rate-2', dx: 0 }];
+  if (t < sec('s3_swap2')) return [{ id: 'rate-3', dx: 0 }];
+  if (t < sec('s4_know')) return [{ id: 'locked-card', dx: 0 }];
+  if (t < sec('s4_burst')) return [{ id: 'locked-know', dx: 0 }];
+  if (t < sec('s5_key')) return [{ id: 'locked-know', dx: 0 }, { id: 'unlock', dx: 0, reveal: true }];
+  if (t < sec('s5_library')) return [{ id: 'search', dx: 0 }];
+  if (t < sec('s5_history')) return [{ id: 'library', dx: 0 }];
+  if (t < sec('s5_learn')) return [{ id: 'history', dx: 0 }];
+  return [{ id: 'learn', dx: 0 }];
+}
+// A label for each continuous stretch of picture; motion is never measured across a cut.
+function sceneKey(t) { for (const name of ['s5_shrink', 's5_learn', 's5_history', 's5_library', 's5_search', 's5_key']) if (t >= sec(name)) return name; return 'main'; }
+
+// ---------- cursor ----------
+function cursorAt(t) {
+  const r0 = M['rate-0'], lk = M['locked-card'], kn = M['locked-know'];
+  const nextLanding = { x: 865, y: 667 }, nextRate = center(r0.nodes.nextjs);
+  const star = i => center(r0.radios[i]);
+  const know = center(one(lk.know)), confirm = center(one(kn.confirm)), k8s = center(lk.nodes.kubernetes);
+  const path = (t, keys) => { let p = keys[0].p; for (let i = 1; i < keys.length; i++) { const k = keys[i]; if (t <= k.t) break; const e = E.ease.inOutCubic(E.clamp((t - k.t) / k.dur)); p = { x: E.lerp(p.x, k.p.x, e), y: E.lerp(p.y, k.p.y, e) }; } return p; };
+  const clicks = [sec('s2_click'), sec('s3_star1'), sec('s3_star2'), sec('s3_star3'), sec('s4_know'), sec('s4_burst')];
+  const press = clicks.reduce((s, c) => s - 0.18 * Math.max(0, Math.sin(Math.PI * E.clamp((t - c + 0.06) / 0.16))), 1);
+  if (t >= sec('s2_cursor_in') && t < sec('s3_save')) {
+    const p = path(t, [
+      { p: { x: 1500, y: 980 } },
+      { t: sec('s2_cursor_in'), dur: sec('s2_cursor_at') - sec('s2_cursor_in'), p: nextLanding },
+      { t: sec('s3_swap'), dur: b(0.5), p: nextRate },
+      { t: sec('s3_move1'), dur: sec('s3_star1') - sec('s3_move1') - b(0.15), p: star(0) },
+      { t: sec('s3_move2'), dur: sec('s3_star2') - sec('s3_move2') - b(0.1), p: star(1) },
+      { t: sec('s3_move3'), dur: sec('s3_star3') - sec('s3_move3') - b(0.1), p: star(2) },
+    ]);
+    return { ...p, s: press, visible: true };
+  }
+  if (t >= sec('s4_note') && t < sec('s4_burst') + b(0.75)) {
+    const p = path(t, [{ p: k8s }, { t: sec('s4_note'), dur: sec('s4_cursor_at') - sec('s4_note'), p: know }, { t: sec('s4_confirm_move'), dur: sec('s4_confirm_at') - sec('s4_confirm_move'), p: confirm }]);
+    return { ...p, s: press, visible: true };
+  }
+  return { visible: false };
+}
+function ringAt(t) {
+  const lk = M['locked-card'], kn = M['locked-know'], r0 = M['rate-0'];
+  const list = [[sec('s2_click'), { x: 865, y: 667 }], [sec('s3_star1'), center(r0.radios[0])], [sec('s3_star2'), center(r0.radios[1])], [sec('s3_star3'), center(r0.radios[2])], [sec('s4_know'), center(one(lk.know))], [sec('s4_burst'), center(one(kn.confirm))]];
+  for (const [c, p] of list) { const x = (t - c) / 0.4; if (x >= 0 && x < 1) return { p, r: 6 + 34 * E.ease.outCubic(x), w: 4 * (1 - x), visible: true }; }
+  return { visible: false };
+}
+
+// ---------- pop-up crops of the real screenshots ----------
+function cropsAt(t) {
+  const out = [];
+  // Crops are padded so their edges are background, never a cut-off word.
+  const add = (shot, rect, s, rot = 0) => { if (Math.abs(s - 1) > 0.002 || Math.abs(rot) > 0.05) out.push({ shot, rect: { x: rect.x - 8, y: rect.y - 8, w: rect.w + 16, h: rect.h + 16 }, s, rot }); };
+  const r3 = M['rate-3'];
+  [['rate-1', 's3_star1'], ['rate-2', 's3_star2'], ['rate-3', 's3_star3']].forEach(([shot, cue], i) => add(shot, one(M['rate-0'].editor), 1 + pop(t, sec(cue), 0.16 + i * 0.05)));
+  add('rate-3', union(one(M.landing.stats), one(M.landing.save)), 1 + pop(t, sec('s3_w1'), 0.5));
+  const shakeX = t - sec('s4_shake');
+  if (shakeX > 0 && shakeX < 1.2) add('locked-card', one(M['locked-card'].lockBadges), 1 + pop(t, sec('s4_shake'), 0.9), 22 * Math.exp(-3.2 * shakeX) * Math.sin(34 * shakeX));
+  add('locked-know', one(M['locked-know'].note), 1 + pop(t, sec('s4_know'), 0.14));
+  add('search', one(M.search.rows), 1 + pop(t, sec('s5_search') + b(0.5), 0.22));
+  M.library.rows.slice(0, 6).forEach((r, i) => add('library', r, 1 + pop(t, sec('s5_library') + b(0.25 + i * 0.125), 0.2)));
+  M.history.rows.slice(0, 4).forEach((r, i) => add('history', r, 1 + pop(t, sec('s5_history') + b(0.25 + i * 0.2), 0.16)));
+  M.learn.links.forEach((r, i) => add('learn', r, 1 + pop(t, sec(`s5_link${i + 1}`), 0.26)));
+  return out;
+}
+
+// ---------- word layout ----------
+function rowLayout(list, font, gap) {
+  const widths = list.map(w => E.textWidth(w, font));
+  const total = widths.reduce((a, b2) => a + b2, 0) + gap * (list.length - 1);
+  let x = -total / 2;
+  return { total, xs: widths.map(w => { const at = x; x += w + gap; return at; }), widths };
+}
+let L1, L2, LS, LL, LK, LE;
+const F1 = '700 200px Manrope', FL = '700 66px Manrope', FE = '400 92px Marcellus', FK = '700 120px Manrope', FU = '600 34px Manrope';
+
+// ---------- the whole picture as a pure function of t ----------
+function layout(t) {
+  const s = { t, key: sceneKey(t), cam: E.camera(t, CAM), shots: shotsAt(t), crops: cropsAt(t), cursor: cursorAt(t), ring: ringAt(t), words: [] };
+  s.card = t >= sec('s1_card') && t < sec('s5_shrink') && !(t >= sec('s5_key') && t < sec('s5_search'));
+
+  // Scene 1 and scene 5→6: one shape. Dot → pill with words → card; later card → dot → line.
+  const H = 300, d = 56;
+  if (t < sec('s1_card')) {
+    const wdt = E.springs(t, [[0, 0], [sec('s1_dot'), d], [sec('s1_stretch'), L1.total + 190], [sec('s1_out1') + b(0.25), L2.total + 190]], { zeta: 0.38, freq: 2.0 });
+    const hgt = E.springs(t, [[0, 0], [sec('s1_dot'), d], [sec('s1_stretch'), H]], { zeta: 0.38, freq: 2.0 });
+    let rect = { x: 960 - wdt / 2, y: 540 - hgt / 2, w: wdt, h: hgt }, radius = hgt / 2, cover = 1;
+    const m = E.clamp((t - sec('s1_morph')) / (sec('s1_card') - sec('s1_morph')));
+    if (m > 0) {
+      const e = E.ease.outBack(m);
+      rect = { x: E.lerp(rect.x, CARD.x, e), y: E.lerp(rect.y, CARD.y, e), w: E.lerp(rect.w, CARD.w, e), h: E.lerp(rect.h, CARD.h, e) };
+      radius = E.lerp(radius, 20, E.clamp(e));
+      cover = 1 - E.ease.inOutCubic(E.clamp((t - sec('s1_morph') - b(0.35)) / b(1.0)));
+    }
+    s.pill = { rect, radius, cover, reveal: 'landing', visible: rect.w > 0.5 };
+    const set1 = [['227', 's1_w1', 's1_out1'], ['skills.', 's1_w2', 's1_out1']], set2 = [['One', 's1_w3', 's1_out2'], ['map.', 's1_w4', 's1_out2']];
+    [[set1, L1], [set2, L2]].forEach(([set, lay]) => set.forEach(([text, tin, tout], i) => s.words.push({ id: `s1-${text}`, text, font: F1, color: 'var(--canvas)', x: 960 + lay.xs[i], y: 540 - 140, h: 280, w: lay.widths[i] + 24, dy: rise(t, sec(tin), sec(tout), 280) })));
+  } else if (t >= sec('s5_shrink')) {
+    const m = E.ease.inOutExpo(E.clamp((t - sec('s5_shrink')) / (sec('s5_dot') - sec('s5_shrink'))));
+    let rect = { x: E.lerp(CARD.x, 960 - d / 2, m), y: E.lerp(CARD.y, 540 - d / 2, m), w: E.lerp(CARD.w, d, m), h: E.lerp(CARD.h, d, m) }, radius = E.lerp(20, d / 2, m);
+    const cover = E.ease.inOutCubic(E.clamp((t - sec('s5_shrink')) / b(0.6)));
+    if (t >= sec('s5_dot')) {
+      const bounce = 1 + pop(t, sec('s5_dot'), 0.5);
+      const w = E.springs(t, [[0, d * bounce], [sec('s6_line'), 980]], { zeta: 0.45, freq: 1.6 });
+      const h = E.springs(t, [[0, d * bounce], [sec('s6_line'), 6]], { zeta: 0.45, freq: 1.6 });
+      rect = { x: 960 - w / 2, y: 540 - h / 2, w, h }; radius = h / 2;
+    }
+    s.pill = { rect, radius, cover, reveal: 'learn', visible: true };
+  } else s.pill = { visible: false };
+
+  // Scene 3/4 labels and the scene 5 keycap word.
+  const label = (list, t0, out, lay) => {
+    const wdt = E.springs(t, [[0, 0], [t0, 40], [t0 + b(0.25), lay.total + 90], [out + b(0.3), 40], [out + b(0.7), 0]], { zeta: 0.4, freq: 2.2 });
+    const hgt = E.springs(t, [[0, 0], [t0, 40], [t0 + b(0.25), 116], [out + b(0.3), 40], [out + b(0.7), 0]], { zeta: 0.4, freq: 2.2 });
+    s.label = { rect: { x: 960 - Math.max(0, wdt) / 2, y: 950 - Math.max(0, hgt) / 2, w: Math.max(0, wdt), h: Math.max(0, hgt) }, visible: wdt > 0.5 && hgt > 0.5 };
+    list.forEach(([text, cue], i) => s.words.push({ id: `l-${text}`, text, font: FL, color: 'var(--canvas)', x: 960 + lay.xs[i], y: 950 - 46, h: 92, w: lay.widths[i] + 16, dy: rise(t, sec(cue), out, 92) }));
+  };
+  s.label = { visible: false };
+  if (t >= sec('s3_label') && t < sec('s3_label_out') + b(1)) label([['Saved.', 's3_w1'], ['Instantly.', 's3_w2']], sec('s3_label'), sec('s3_label_out'), LS);
+  if (t >= sec('s4_label') && t < sec('s4_label_out') + b(1)) label([['Locked?', 's4_w1']], sec('s4_label'), sec('s4_label_out'), LL);
+
+  if (t >= sec('s5_key') && t < sec('s5_search')) {
+    const k = E.ease.outBack(E.clamp((t - sec('s5_key')) / b(0.5)));
+    s.keycap = { scale: 3.4 + (1 - 3.4) * k, visible: true };
+    s.words.push({ id: 'k-Search', text: 'to search', font: FK, color: 'var(--text)', x: 1000, y: 540 - 80, h: 160, w: LK.widths[0] + 20, dy: rise(t, sec('s5_key_word'), null, 160) });
+  } else s.keycap = { visible: false };
+
+  // Scene 6: logo rises out of the line, then words, then the URL; the whole group pushes in slowly.
+  if (t >= sec('s6_line')) {
+    s.end = { scale: 1 + 0.05 * E.ease.inOutCubic(E.clamp((t - sec('s6_url')) / (sec('s6_end') - sec('s6_url')))), logoDy: rise(t, sec('s6_logo'), null, 150), visible: true };
+    [['Map', 's6_w1'], ['what', 's6_w2'], ['you', 's6_w3'], ['know.', 's6_w4']].forEach(([text, cue], i) => s.words.push({ id: `e-${text}`, text, font: FE, color: 'var(--accent)', x: 960 + LE.xs[i], y: 562, h: 120, w: LE.widths[i] + 16, dy: -rise(t, sec(cue), null, 120), end: true }));
+    s.words.push({ id: 'e-url', text: 'github.com/AliAbdullahpgr/skill-tree', font: FU, color: 'var(--muted)', x: 960 - E.textWidth('github.com/AliAbdullahpgr/skill-tree', FU) / 2, y: 700, h: 50, w: E.textWidth('github.com/AliAbdullahpgr/skill-tree', FU) + 10, dy: -rise(t, sec('s6_url'), null, 50), end: true });
+  } else s.end = { visible: false };
+
+  // Unlock: a gold ring bursts from the click and the unlocked screen appears inside it.
+  const burst = E.clamp((t - sec('s4_burst')) / b(0.9));
+  s.reveal = { c: center(P(one(M['locked-know'].confirm))), r: 2100 * E.ease.inCubic(burst) * 0.15 + 2100 * E.ease.outCubic(burst) * 0.85 };
+  s.morph = { visible: false };
+  const o = E.clamp((t - sec('s3_open')) / b(C.s3_open_dur));
+  if (o > 0 && t < sec('s3_open') + b(C.s3_open_dur) + b(0.35)) {
+    const from = { x: 865 * K, y: 667 * K, w: 0, h: 0 }, to = P(one(M['rate-0'].card)), e = E.ease.outBack(o);
+    const fadeBorder = 1 - E.clamp((t - sec('s3_open') - b(C.s3_open_dur)) / b(0.35));
+    s.morph = { rect: { x: E.lerp(from.x, to.x, e), y: E.lerp(from.y, to.y, e), w: E.lerp(from.w, to.w, e), h: E.lerp(from.h, to.h, e) }, border: 3 * fadeBorder, fill: 0.10 * fadeBorder, visible: true };
+  }
+  return s;
+}
+
+// ---------- DOM writes ----------
+function apply(s) {
+  const world = document.getElementById('world');
+  world.style.transform = `translate(${960 - s.cam.cx * s.cam.z}px, ${540 - s.cam.cy * s.cam.z}px) scale(${s.cam.z})`;
+  document.getElementById('card').style.display = s.card ? 'block' : 'none';
+  for (const id of SHOTS) imgs[id].style.display = 'none';
+  for (const shot of s.shots) {
+    const img = imgs[shot.id];
+    img.style.display = 'block';
+    img.style.transform = `translateX(${shot.dx}px)`;
+    img.style.clipPath = shot.reveal ? `circle(${s.reveal.r}px at ${s.reveal.c.x}px ${s.reveal.c.y}px)` : 'none';
+    img.style.zIndex = shot.reveal ? 2 : 1;
+  }
+  const burstRing = document.getElementById('burstRing');
+  const showRing = s.shots.some(x => x.reveal) && s.reveal.r > 1 && s.reveal.r < 2000;
+  burstRing.style.display = showRing ? 'block' : 'none';
+  if (showRing) Object.assign(burstRing.style, { left: `${s.reveal.c.x - s.reveal.r}px`, top: `${s.reveal.c.y - s.reveal.r}px`, width: `${2 * s.reveal.r}px`, height: `${2 * s.reveal.r}px`, zIndex: 3 });
+
+  Object.values(crops).forEach(el => { el.style.display = 'none'; });
+  s.crops.forEach((c, i) => {
+    const key = `${c.shot}:${c.rect.x},${c.rect.y}`;
+    if (!crops[key]) { const el = document.createElement('div'); el.className = 'crop'; document.getElementById('crops').appendChild(el); crops[key] = el; }
+    const el = crops[key], r = P(c.rect);
+    Object.assign(el.style, { display: 'block', left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, zIndex: 5,
+      backgroundImage: `url(kit/shots/${c.shot}.png)`, backgroundSize: '1600px 900px', backgroundPosition: `${-r.x}px ${-r.y}px`, transform: `scale(${c.s}) rotate(${c.rot}deg)` });
+  });
+
+  const cursor = document.getElementById('cursor');
+  cursor.style.display = s.cursor.visible ? 'block' : 'none';
+  if (s.cursor.visible) cursor.style.transform = `translate(${s.cursor.x * K - 2}px, ${s.cursor.y * K - 2}px) scale(${s.cursor.s * 1.15})`;
+  cursor.style.zIndex = 9;
+  const ring = document.getElementById('ring');
+  ring.style.display = s.ring.visible ? 'block' : 'none';
+  if (s.ring.visible) Object.assign(ring.style, { left: `${s.ring.p.x * K - s.ring.r}px`, top: `${s.ring.p.y * K - s.ring.r}px`, width: `${2 * s.ring.r}px`, height: `${2 * s.ring.r}px`, borderWidth: `${s.ring.w}px`, zIndex: 8 });
+  const morph = document.getElementById('morph');
+  morph.style.display = s.morph.visible ? 'block' : 'none';
+  if (s.morph.visible) Object.assign(morph.style, { left: `${s.morph.rect.x}px`, top: `${s.morph.rect.y}px`, width: `${s.morph.rect.w}px`, height: `${s.morph.rect.h}px`, borderWidth: `${s.morph.border}px`, background: `rgba(232,200,139,${s.morph.fill})`, zIndex: 7 });
+
+  const pill = document.getElementById('pill');
+  pill.style.display = s.pill.visible ? 'block' : 'none';
+  if (s.pill.visible) {
+    const r = s.pill.rect;
+    Object.assign(pill.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, borderRadius: `${s.pill.radius}px`, background: 'var(--canvas)' });
+    const reveal = document.getElementById('pillReveal');
+    if (reveal.dataset.shot !== s.pill.reveal) { reveal.src = `kit/shots/${s.pill.reveal}.png`; reveal.dataset.shot = s.pill.reveal; }
+    Object.assign(reveal.style, { left: `${CARD.x - r.x}px`, top: `${CARD.y - r.y}px` });
+    document.getElementById('pillCover').style.transform = `scaleY(${s.pill.cover})`;
+  }
+  const label = document.getElementById('label');
+  label.style.display = s.label.visible ? 'block' : 'none';
+  if (s.label.visible) Object.assign(label.style, { left: `${s.label.rect.x}px`, top: `${s.label.rect.y}px`, width: `${s.label.rect.w}px`, height: `${s.label.rect.h}px`, borderRadius: `${s.label.rect.h / 2}px` });
+
+  const keycap = document.getElementById('keycap');
+  keycap.style.display = s.keycap.visible ? 'block' : 'none';
+  if (s.keycap.visible) Object.assign(keycap.style, { left: `${700}px`, top: `${540 - 130}px`, transform: `scale(${s.keycap.scale})` });
+
+  const end = document.getElementById('end');
+  end.style.display = s.end.visible ? 'block' : 'none';
+  if (s.end.visible) { end.style.transform = `scale(${s.end.scale})`; document.getElementById('logo').style.transform = `translateY(${s.end.logoDy}px)`; }
+
+  // Words: each sits in its own mask; only those present this frame are shown.
+  Object.values(words).forEach(w => { w.mask.style.display = 'none'; });
+  for (const w of s.words) {
+    if (!words[w.id]) {
+      const mask = document.createElement('div'); mask.className = 'mask';
+      const span = document.createElement('span'); span.textContent = w.text; mask.appendChild(span);
+      (w.end ? document.getElementById('end') : document.getElementById('texts')).appendChild(mask);
+      words[w.id] = { mask, span };
+    }
+    const { mask, span } = words[w.id];
+    Object.assign(mask.style, { display: 'block', left: `${w.x}px`, top: `${w.y}px`, width: `${w.w}px`, height: `${w.h}px`, zIndex: 20 });
+    Object.assign(span.style, { font: w.font, color: w.color, lineHeight: `${w.h}px`, transform: `translateY(${w.dy}px)` });
+  }
+}
+
+// ---------- motion measurement (picks subframes) ----------
+function tracked(s) {
+  // Named points, so frames are compared like for like even when elements appear or vanish.
+  const pts = {};
+  const cam = p => [960 + (p[0] - s.cam.cx) * s.cam.z, 540 + (p[1] - s.cam.cy) * s.cam.z];
+  const cardPt = (x, y) => cam([CARD.x + x, CARD.y + y]);
+  if (s.card) s.shots.forEach(sh => { pts[`shot:${sh.id}`] = cardPt(800 + sh.dx, 450); });
+  if (s.cursor.visible) pts.cursor = cardPt(s.cursor.x * K, s.cursor.y * K);
+  s.crops.forEach(c => { const r = P(c.rect), cx = r.x + r.w / 2, cy = r.y + r.h / 2, a = c.rot * Math.PI / 180, id = `crop:${c.shot}:${c.rect.x},${c.rect.y}`;
+    pts[`${id}:a`] = cardPt(cx + (r.w / 2) * c.s * Math.cos(a) - (r.h / 2) * c.s * Math.sin(a), cy + (r.w / 2) * c.s * Math.sin(a) + (r.h / 2) * c.s * Math.cos(a));
+    pts[`${id}:b`] = cardPt(cx - (r.w / 2) * c.s * Math.cos(a) + (r.h / 2) * c.s * Math.sin(a), cy - (r.w / 2) * c.s * Math.sin(a) - (r.h / 2) * c.s * Math.cos(a)); });
+  if (s.morph.visible) { const r = s.morph.rect; pts.morphA = cardPt(r.x, r.y); pts.morphB = cardPt(r.x + r.w, r.y + r.h); }
+  if (s.shots.some(x => x.reveal)) pts.reveal = cardPt(s.reveal.c.x + Math.min(s.reveal.r, 1700), s.reveal.c.y);
+  if (s.pill.visible) { const r = s.pill.rect; pts.pillA = [r.x, r.y]; pts.pillB = [r.x + r.w, r.y + r.h]; pts.cover = [r.x, r.y + r.h * s.pill.cover]; }
+  if (s.label.visible) { const r = s.label.rect; pts.labelA = [r.x, r.y]; pts.labelB = [r.x + r.w, r.y + r.h]; }
+  if (s.keycap.visible) pts.keycap = [830 + 130 * s.keycap.scale, 540 + 130 * s.keycap.scale];
+  if (s.end.visible) { pts.end = [960 + 600 * s.end.scale, 540]; pts.logo = [960, 470 + s.end.logoDy]; }
+  s.words.forEach(w => { pts[`word:${w.id}`] = [w.x, w.y + w.dy]; });
+  return pts;
+}
+window.speedAt = t => {
+  const a = layout(t), c = layout(t + 1 / FPS);
+  if (a.key !== c.key) return 0;
+  const pa = tracked(a), pc = tracked(c);
+  let speed = 0;
+  for (const id in pa) if (pc[id]) speed = Math.max(speed, Math.hypot(pc[id][0] - pa[id][0], pc[id][1] - pa[id][1]));
+  // Camera: how far the content under a grid of screen points moves in one frame (what the eye sees).
+  if (a.card || c.card) for (const [x, y] of [[0, 0], [960, 0], [1920, 0], [0, 540], [960, 540], [1920, 540], [0, 1080], [960, 1080], [1920, 1080]]) {
+    const wx = a.cam.cx + (x - 960) / a.cam.z, wy = a.cam.cy + (y - 540) / a.cam.z;
+    speed = Math.max(speed, Math.hypot(960 + (wx - c.cam.cx) * c.cam.z - x, 540 + (wy - c.cam.cy) * c.cam.z - y));
+  }
+  return speed;
+};
+window.seek = t => apply(layout(t));
+window.layout = layout;
+
+// ---------- boot ----------
+(async () => {
+  M = await (await fetch('measure.json')).json();
+  const host = document.getElementById('shots');
+  for (const id of SHOTS) { const img = document.createElement('img'); img.className = 'shot'; img.src = `kit/shots/${id}.png`; host.appendChild(img); imgs[id] = img; }
+  const reveal = document.getElementById('pillReveal'); reveal.src = 'kit/shots/landing.png'; reveal.dataset.shot = 'landing';
+  const end = document.getElementById('end');
+  const line = document.createElement('div'); // the end-card logo sits in a mask that ends at the gold line
+  line.className = 'mask'; Object.assign(line.style, { left: '560px', top: '380px', width: '800px', height: '154px' });
+  const logo = document.createElement('img'); logo.id = 'logo'; logo.src = '../public/brand/skillweave-logo.webp';
+  Object.assign(logo.style, { position: 'absolute', left: '20px', top: '24px', width: '760px' });
+  line.appendChild(logo); end.appendChild(line);
+  const logoPreload = new Image(); logoPreload.src = logo.src;
+  await E.boot(['400 92px Marcellus', '700 200px Manrope', '600 34px Manrope', '400 20px Manrope'], [...Object.values(imgs), reveal, logo], () => {
+    L1 = rowLayout(['227', 'skills.'], F1, 54); L2 = rowLayout(['One', 'map.'], F1, 54);
+    LS = rowLayout(['Saved.', 'Instantly.'], FL, 22); LL = rowLayout(['Locked?'], FL, 22);
+    LK = rowLayout(['to search'], FK, 0); LE = rowLayout(['Map', 'what', 'you', 'know.'], FE, 26);
+    buildCamera();
+    window.seek(0);
+  });
+})();
+</script>
+</body></html>

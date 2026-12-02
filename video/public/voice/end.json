@@ -1,0 +1,31 @@
+{
+ "text": "SkillWeave. Map what you know.",
+ "words": [
+  {
+   "text": "SkillWeave",
+   "start": 0.1,
+   "end": 0.625
+  },
+  {
+   "text": "Map",
+   "start": 1.038,
+   "end": 1.2
+  },
+  {
+   "text": "what",
+   "start": 1.212,
+   "end": 1.337
+  },
+  {
+   "text": "you",
+   "start": 1.35,
+   "end": 1.438
+  },
+  {
+   "text": "know",
+   "start": 1.45,
+   "end": 1.688
+  }
+ ],
+ "duration": 1.688
+}

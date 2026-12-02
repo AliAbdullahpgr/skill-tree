@@ -1,0 +1,81 @@
+{
+ "text": "Every skill links to free roadmap.sh guides, so your next step is one click away.",
+ "words": [
+  {
+   "text": "Every",
+   "start": 0.1,
+   "end": 0.338
+  },
+  {
+   "text": "skill",
+   "start": 0.35,
+   "end": 0.637
+  },
+  {
+   "text": "links",
+   "start": 0.65,
+   "end": 0.963
+  },
+  {
+   "text": "to",
+   "start": 0.975,
+   "end": 1.075
+  },
+  {
+   "text": "free",
+   "start": 1.087,
+   "end": 1.4
+  },
+  {
+   "text": "roadmap.sh",
+   "start": 1.413,
+   "end": 3.05
+  },
+  {
+   "text": "guides",
+   "start": 3.062,
+   "end": 3.513
+  },
+  {
+   "text": "so",
+   "start": 3.788,
+   "end": 3.9
+  },
+  {
+   "text": "your",
+   "start": 3.913,
+   "end": 4.037
+  },
+  {
+   "text": "next",
+   "start": 4.05,
+   "end": 4.312
+  },
+  {
+   "text": "step",
+   "start": 4.325,
+   "end": 4.612
+  },
+  {
+   "text": "is",
+   "start": 4.812,
+   "end": 4.925
+  },
+  {
+   "text": "one",
+   "start": 4.938,
+   "end": 5.213
+  },
+  {
+   "text": "click",
+   "start": 5.225,
+   "end": 5.45
+  },
+  {
+   "text": "away",
+   "start": 5.463,
+   "end": 5.775
+  }
+ ],
+ "duration": 5.775
+}

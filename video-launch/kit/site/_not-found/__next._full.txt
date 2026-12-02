@@ -1,0 +1,25 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/0umf92h1sb77c.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/_next/static/chunks/449__qbzkp92d.js"
+6:"/_next/static/chunks/274wuauhgknms.js"
+7:I[52488,["$2","$5","$6"],"default"]
+8:I[22016,["$2","$5","$6"],""]
+c:I[97367,["$2"],"OutletBoundary"]
+d:"$Sreact.suspense"
+f:"ViewportBoundary"
+10:I[97367,["$2"],"$f"]
+12:"MetadataBoundary"
+13:I[97367,["$2"],"$12"]
+15:I[68027,["$2"],"default",1]
+:HL["/_next/static/chunks/2kdmuz9viadnb.css","style"]
+a:X
+b:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"not-found","children":[["$","$L7",null,{"target":".not-found"}],["$","section",null,{"className":"not-found-card","children":[["$","span",null,{"className":"not-found-brand","children":"SkillWeave"}],["$","span",null,{"className":"not-found-eyebrow","children":"404 · page not found"}],["$","h1",null,{"children":"This page is not on the atlas."}],["$","p",null,{"children":"The address may be old, or the skill may have moved. Return to your board to keep going."}],["$","$L8",null,{"className":"gold-button","href":"/","children":"Back to your atlas"}]]}]]}],[["$","script","script-0",{"src":"/_next/static/chunks/449__qbzkp92d.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/274wuauhgknms.js","async":true,"nonce":"$undefined"}]],["$","$Lc",null,{"children":["$","$d",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":false,"v":null}}]]
+9:[["children",{"s":"/_not-found","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$a"},"c":"$Qb"}]]
+0:{"P":null,"c":["","_not-found"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2kdmuz9viadnb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/0umf92h1sb77c.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"not-found","children":[["$","$L7",null,{"target":".not-found"}],["$","section",null,{"className":"not-found-card","children":[["$","span",null,{"className":"not-found-brand","children":"SkillWeave"}],["$","span",null,{"className":"not-found-eyebrow","children":"404 · page not found"}],["$","h1",null,{"children":"This page is not on the atlas."}],["$","p",null,{"children":"The address may be old, or the skill may have moved. Return to your board to keep going."}],["$","$L8",null,{"className":"gold-button","href":"/","children":"Back to your atlas"}]]}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}],"p":false,"v":null},"c":"$Q9"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L10",null,{"children":"$L11"}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":"$L14"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$15",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2kdmuz9viadnb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","l":"$undefined","p":"$undefined","d":"$undefined","b":"WHh54plP3V-u0xPERPzpB"}
+a:C
+11:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+16:I[27201,["$2"],"IconMark"]
+e:null
+14:[["$","title","0",{"children":"SkillWeave — Your Skill Atlas"}],["$","meta","1",{"name":"description","content":"An ancient atlas. An unfinished legend. Chart your real-world mastery in an animated RPG skill tree."}],["$","link","2",{"rel":"icon","href":"/brand/skillweave-icon.png"}],["$","link","3",{"rel":"apple-touch-icon","href":"/brand/skillweave-icon.png"}],["$","$L16","4",{}]]
