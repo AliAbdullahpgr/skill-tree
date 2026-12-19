@@ -1,5 +1,7 @@
 # SkillWeave — Skill Tree RPG
 
+**Live:** https://skillweave-umber.vercel.app
+
 A personal skill atlas inspired by ancient sigil trees and dark fantasy MMORPGs. Explore 228 interconnected skills across Engineering, Problem Solving, and Personal Skills. Engineering includes 214 skills across Frontend, Backend, Databases, System Design, AI, DSA, DevOps, Security, Testing, and Mobile.
 
 ## Run locally
