@@ -1,17 +1,30 @@
+# Dependencies and build output
 node_modules/
 .next/
 out/
 *.tsbuildinfo
+
+# Environment files
 .env*
 !.env.example
+
+# Test and browser-check artifacts
 playwright-report/
 test-results/
-.openai/*.local.*
-
+coverage/
 .artifacts/
+.ux-audit/
 
-# External source-of-truth clone (nested git repo, not part of this project)
+# Hosting and local clones
+.openai/*.local.*
 roadmap-sh/
 
-# Local UX audit artifacts
-.ux-audit/
+# Logs and OS/editor junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
