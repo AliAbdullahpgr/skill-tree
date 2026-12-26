@@ -1,31 +1,140 @@
-# SkillWeave — Skill Tree RPG
+<div align="center">
 
-**Live:** https://skillweave-umber.vercel.app
+<img src="public/brand/skillweave-logo.webp" alt="SkillWeave" width="420" />
 
-A personal skill atlas inspired by ancient sigil trees and dark fantasy MMORPGs. Explore 228 interconnected skills across Engineering, Problem Solving, and Personal Skills. Engineering includes 214 skills across Frontend, Backend, Databases, System Design, AI, DSA, DevOps, Security, Testing, and Mobile.
+<br/>
+<br/>
 
-## Run locally
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=06121A)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![XYFlow](https://img.shields.io/badge/XYFlow-12-FF0072?style=flat-square)](https://reactflow.dev/)
+[![Static export](https://img.shields.io/badge/Static_export-out%2F-2A2B3D?style=flat-square)](https://nextjs.org/docs/app/building-your-application/deploying/static-exports)
+[![GitHub stars](https://img.shields.io/github/stars/AliAbdullahpgr/skill-tree?style=flat-square&logo=github)](https://github.com/AliAbdullahpgr/skill-tree/stargazers)
+[![GitHub last commit](https://img.shields.io/github/last-commit/AliAbdullahpgr/skill-tree?style=flat-square)](https://github.com/AliAbdullahpgr/skill-tree/commits/main)
 
-Requires Node.js 20.9 or newer.
+<br/>
+
+**A local-first skill atlas for rating real-world mastery on an interactive board**
+
+SkillWeave maps 227 rateable skills across Engineering, Problem Solving, and Personal Skills, then shows what to learn next.
+
+<br/>
+
+[![Live demo](https://img.shields.io/badge/Live_demo-41D1FF?style=for-the-badge)](https://skillweave-umber.vercel.app)
+&nbsp;
+[![Quick start](https://img.shields.io/badge/Quick_start-2A2B3D?style=for-the-badge)](#quick-start)
+
+<br/>
+
+[Overview](#overview) &nbsp;•&nbsp; [Screenshots](#screenshots) &nbsp;•&nbsp; [Features](#features) &nbsp;•&nbsp; [Requirements](#requirements) &nbsp;•&nbsp; [Quick Start](#quick-start) &nbsp;•&nbsp; [Repository Layout](#repository-layout)
+
+</div>
+
+---
+
+## Overview
+
+SkillWeave is a personal skill atlas inspired by ancient sigil trees and dark-fantasy skill boards. The board is the product: pan, zoom, search, travel between realms, and open a skill only when you want to rate it.
+
+The graph holds 228 definitions. One of them is a structural Engineering root that stays satisfied, unrated, and hidden, so the board and every count show **227** skills. Engineering covers Frontend, Backend, Databases, System Design, AI, DSA, DevOps, Security, Testing, and Mobile. Problem Solving and Personal Skills sit beside that realm.
+
+The first visit loads a labeled example build so progression is visible immediately. Use **Settings → Reset progress** to start your own ratings. Saves stay in the current browser and origin. Export a backup before switching devices or clearing site data.
+
+**Live:** [https://skillweave-umber.vercel.app](https://skillweave-umber.vercel.app)
+
+## Screenshots
+
+| Skill map | Search |
+| --- | --- |
+| ![Frontend skill map on the Midnight theme](docs/screenshots/skill-map.png) | ![Search results for React](docs/screenshots/search.png) |
+| **Skill detail** | **Skill library** |
+| ![React skill card with proficiency stars and a roadmap guide](docs/screenshots/skill-detail.png) | ![Skill library filtered to Frontend](docs/screenshots/skill-library.png) |
+| **Learning goals** | **Moonstone theme** |
+| ![Goal picker with six role routes](docs/screenshots/learning-goals.png) | ![Frontend skill map on the Moonstone theme](docs/screenshots/moonstone-theme.png) |
+
+## Features
+
+### Board and navigation
+
+- Continuous XYFlow canvas with pan, wheel or pinch zoom, Fit, and a whole-atlas overview
+- Realm and branch travel from the floating area menu and clickable branch labels
+- Search by skill or branch name, with `/` focusing the field and Escape closing overlays
+- Semantic zoom that keeps branch names readable and simplifies labels at overview scale
+- Midnight and Moonstone themes, keyboard-focus indicators, dialog focus trapping, and reduced-motion support
+
+### Progression
+
+- Five fillable proficiency stars that save immediately, with hover previews, keyboard selection, and Clear
+- Recursive prerequisite checks: lowering a prerequisite reseals descendants and keeps their recorded ratings
+- Locked skills name the direct blocker, the first step you can take, and an **I already know** action that raises unmet prerequisites to the minimum
+- Prerequisite path tracing that highlights ancestors, lists exact deficits, and can fit the whole path
+- Normal, Mastery, and Legendary nodes with locally bundled technology logos and concept glyphs
+
+### Guidance and records
+
+- Six role goals: Frontend, Backend, AI, DevOps, Security, and Mobile Engineer
+- **Next** suggestions with a reason and a target rating; gold dots mark those skills on the board
+- Skill-gap highlighting for locked skills and ratings below 3 stars
+- Searchable Skills library, rating History, JSON backup export and import, and optional synthesized sound
+- Offline learning guides for 178 skills, with descriptions and curated links stored in the repository
+
+### Local-first storage
+
+- Browser-local autosave under `skillweave-progress-v2`
+- Version-1 backups and older SkillWeave / Arcana save keys migrate to the five-star scale
+- Responsive layout with a readable initial zoom on phones
+
+## Requirements
+
+| | Local development | Production preview |
+| --- | --- | --- |
+| **Runtime** | Node.js 20.9 or newer | any static file server |
+| **Package manager** | npm (`package-lock.json`) | none after `npm run build` |
+| **Browser** | a current desktop or mobile browser | a current desktop or mobile browser |
+| **Accounts and services** | none | none |
+| **Also needed** | Git, if you clone the repository | the generated `out/` directory |
+
+## Quick Start
 
 ```sh
+git clone https://github.com/AliAbdullahpgr/skill-tree.git
+cd skill-tree
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. For a production static export, run `npm run build`; the deployable output is `out/`. No database, API key, or account is required.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Features
+For a production static export:
 
-- A continuous XYFlow board occupying 93–95% of the viewport, with pan, wheel/pinch zoom, search, realm travel, and clickable branch labels. No permanent sidebar or inspector.
-- Normal, Mastery, and Legendary nodes with real, locally bundled Devicon technology logos.
-- Five fillable proficiency stars with immediate saving, hover previews, keyboard selection, and Clear to return to unrated. Prerequisites and goals use the same five-star scale.
-- Recursive prerequisite checks: reducing a prerequisite reseals descendants while preserving their recorded ratings.
-- Highlighted prerequisite connections, selected-node runes, capped ambient canvas particles, native browser rating flashes and unlock cinematics, and optional synthesized sound.
-- Browser-local autosave, JSON backup/export/import, progress chronicle, searchable codex, and skill-gap highlighting.
-- Midnight and Moonstone themes, responsive mobile layout with a readable initial zoom, keyboard-focus indicators, dialog focus trapping, and reduced-motion support.
+```sh
+npm run build
+python3 -m http.server 3091 --directory out
+```
 
-The first visit loads a clearly labeled **example build** to demonstrate progression. Use **Settings → Reset progress** to begin tracking your own skills. Saves stay in the current browser and origin; export before switching devices or clearing site data. There is no cloud sync.
+On Windows, use `python` in place of `python3`. Then open [http://127.0.0.1:3091](http://127.0.0.1:3091). `next start` is unavailable because `next.config.ts` sets `output: 'export'`.
+
+### Verify
+
+```sh
+npm run typecheck
+npm test
+npm run build
+```
+
+Browser checks run against the static preview. In another terminal:
+
+```sh
+npx playwright install chromium
+node scripts/browser-check.mjs
+node scripts/stars-check.mjs
+node scripts/priorities-check.mjs
+node scripts/ux-audit-check.mjs
+```
+
+`TEST_URL` overrides the test origin. `CHROMIUM_PATH` optionally supplies a browser executable.
 
 ## Configuration
 
@@ -47,63 +156,62 @@ Edit `src/lib/skills.json` to add or rearrange skills:
 }
 ```
 
-Source skill and goal definitions retain their historical ten-level numbers; the app converts them into five-star bands at the data boundary. For example, a source requirement of 4 becomes two stars.
+Source skill and goal definitions keep their historical ten-level numbers. The app converts them into five-star bands at the data boundary, so a source requirement of 4 becomes two stars.
 
-Identifiers must be unique, prerequisite references must exist, and the prerequisite graph must remain acyclic. Every skill names an icon file in `public/icons/`: a technology logo, or a `lucide-<name>` concept glyph for skills with no logo. Regions and their UI labels are defined in `src/components/SkillAtlas.tsx`. Theme variables live in `src/app/globals.css`.
+Identifiers must be unique, prerequisite references must exist, and the prerequisite graph must remain acyclic. Every skill names an icon file in `public/icons/`: a technology logo, or a `lucide-<name>` concept glyph. Regions and their labels live in `src/components/SkillAtlas.tsx`. Theme variables live in `src/app/globals.css`. Role targets live in `src/lib/goals.ts`. Practice tasks live in `src/lib/milestone-tasks.json`.
 
-## Roadmap guides (offline)
+### Roadmap guides (offline)
 
-Skill details can show a short topic description and curated learning links sourced from the local `developer-roadmap` clone. The clone lives in `roadmap-sh/` and is gitignored; no API calls are made.
+Skill details can show a short topic description and curated learning links generated from a local `developer-roadmap` clone. The clone lives in `roadmap-sh/` and is gitignored. The running app reads the generated JSON already committed in `src/lib/`.
 
 ```sh
 git clone --depth 1 https://github.com/kamranahmedse/developer-roadmap.git roadmap-sh
 npm run roadmap:index
 ```
 
-The generator reads only `roadmap-sh/roadmaps/*/content/*.md` and writes `src/lib/roadmap-content.json` (lazy-loaded guides) plus `src/lib/roadmap-coverage.json` (lightweight presence index). It matches skills to topics by normalized name, with explicit overrides in `scripts/roadmap-aliases.json`; `.artifacts/roadmap-gaps.json` reports unmatched skills and per-branch coverage. Re-run the generator after updating the clone.
+The generator reads `roadmap-sh/roadmaps/*/content/*.md` and writes `src/lib/roadmap-content.json` plus `src/lib/roadmap-coverage.json`. It matches skills to topics by normalized name, with overrides in `scripts/roadmap-aliases.json`. `.artifacts/roadmap-gaps.json` reports unmatched skills and per-branch coverage.
 
-roadmap.sh's license limits its content to personal use. Keep the generated guides local and do not republish them publicly without permission; the UI links back to roadmap.sh for attribution.
+roadmap.sh limits its content to personal use. Keep regenerated guides local unless you have permission to republish them; the UI links back to roadmap.sh for attribution.
 
-## Stack and structure
+## Repository Layout
 
-Next.js App Router + TypeScript, React 19, Tailwind CSS 4 with bespoke fantasy CSS, XYFlow, native Web Animations/CSS, and the Canvas API. Static export hosting is configured in `next.config.ts` and `.openai/hosting.json`.
-
-- `src/components/SkillAtlas.tsx`: canvas, interactions, progression editor, accessibility, and application shell.
-- `src/lib/progression.ts`: pure progression rules and save validation.
-- `src/lib/skills.json`: configurable graph and demonstration levels.
-- `src/lib/progression.test.ts`: progression and graph integrity tests.
-- `design/`: source artwork and the original logo render (not deployed; see ARTWORK.md and BRAND.md).
-- `scripts/browser-check.mjs`: production browser smoke test.
-
-## Verification
-
-```sh
-npm run typecheck
-npm test
-npm run build
+```text
+skill-tree/
+├── design/                 # Source artwork and the original logo render
+├── docs/screenshots/       # README screenshots captured from the running app
+├── public/
+│   ├── brand/              # Header logo and app icon
+│   ├── fonts/              # Self-hosted Marcellus and Manrope
+│   └── icons/              # Technology logos and concept glyphs
+├── scripts/                # Browser checks and the roadmap index generator
+├── src/
+│   ├── app/                # App Router pages, 404, and global CSS
+│   ├── components/         # Board, inspector, library, goals, and dialogs
+│   └── lib/                # Graph data, progression rules, goals, and tests
+├── ARTWORK.md              # Artwork notes
+├── BRAND.md                # Logo notes
+├── UX-AUDIT.md             # First-user audit checklist
+├── next.config.ts          # Static export configuration
+├── package.json
+└── README.md
 ```
 
-For browser verification, serve the static output and run the smoke test in another terminal:
+## Core Components
 
-```sh
-python3 -m http.server 3091 --directory out   # `python` on Windows
-npx playwright install chromium
-node scripts/browser-check.mjs
-```
+- `src/components/SkillAtlas.tsx` — board, camera, search, progression editor, and application shell
+- `src/components/Inspector.tsx` — skill card, star rating, prerequisites, and learning guide
+- `src/components/LibraryOverlay.tsx` — Skills library and rating History
+- `src/components/GoalControl.tsx` — role goals and next-skill suggestions
+- `src/lib/skills.json` — configurable graph and demonstration levels
+- `src/lib/progression.ts` — unlock rules, save validation, and the hidden Engineering root
+- `src/lib/goals.ts` — role targets and prerequisite closure
+- `src/lib/recommendations.ts` — deterministic next-skill ranking
+- `src/lib/dependencies.ts` — prerequisite paths and lock reasons
+- `src/lib/progress-save.ts` — backup parsing and legacy-save migration
+- `scripts/browser-check.mjs` — production smoke test for ratings, persistence, themes, and navigation
+- `.openai/hosting.json` — static hosting output directory (`out/`)
 
-`TEST_URL` overrides the test origin and `CHROMIUM_PATH` optionally supplies a browser executable. The test exercises star ratings, automatic Mastery unlocking, persistence after reload, codex, chronicle, region navigation, themes, backup import/export, zoom, and mobile behavior.
-
-## Artwork and attribution
-
-The celestial atlas and Wayfarer portrait were generated with the built-in image generation tool and optimized as WebP. These original assets remain available for future themes; the current board uses a quiet procedural backdrop for readability. See `ARTWORK.md` for exact prompts. Technology logos are bundled from Devicon and Simple Icons, and concept glyphs from Lucide; sources and licenses are in `public/icons/NOTICE.md` and `public/icons/LICENSE`. Trademarks belong to their respective owners. Marcellus and Manrope fonts are self-hosted, with local system fallbacks. Font licenses are bundled in `public/fonts/`.
-
-## Board-first design revision
-
-Reviewed [PoE 2 Planner](https://poe2planner.app/) for canvas-first interaction and [roadmap.sh](https://roadmap.sh/frontend) for clear skill hierarchy. The revised interface removes persistent character, navigation, headline, and inspector columns. A 52px header (48px on phones) is the only reserved layout space. Search, realm travel, and camera controls float on the board; skill details appear only after selection. Keyboard Enter/Space opens a focused node, `/` focuses search, and Escape dismisses overlays.
-
-The midnight palette uses `#090c12` for the board, `#141923` for floating surfaces, `#eef1f8` for primary text, and `#9faec5` for secondary text. Nodes encode proficiency as silver (0–1 stars), cyan (2), blue (3), violet (4), and gold (5); unrated available skills have dashed borders. Mastery and Legendary nodes retain distinct silhouettes.
-
-## Expanded engineering and rendering performance
+### Skill counts
 
 | Branch | Skills |
 | --- | ---: |
@@ -117,43 +225,10 @@ The midnight palette uses `#090c12` for the board, `#141923` for floating surfac
 | Security | 15 |
 | Testing | 15 |
 | Mobile | 15 |
+| Problem Solving | 7 |
+| Personal Skills | 7 |
 
-The data also keeps a structural Engineering root (228 definitions). It is always satisfied, cannot be rated, and is never drawn, listed, searched, or shown on a prerequisite path, so the board and every count show 227 skills. Existing skill IDs are preserved. Previous ten-level saves migrate automatically to five stars; new skills start unrated, and saves that cleared the root are repaired on load. All skills remain reachable and searchable; branch labels and the realm menu provide direct travel. The board opens on the whole Frontend branch instead of shrinking every node into the screen.
-
-Performance changes:
-
-- XYFlow viewport culling mounts only visible nodes. Decorative connections share one memoized SVG, without per-edge store subscriptions, hit targets, or handle measurements; the entire graph remains available for navigation.
-- Prerequisite results use an indexed, memoized traversal per immutable level snapshot. A WeakMap avoids retaining old snapshots.
-- Zoom readouts subscribe separately; dragging no longer updates application React state. Overview appearance changes only when crossing a zoom threshold; zoom-dependent label sizing is scoped to the labels instead of invalidating styles across every node.
-- Node memoization compares actual skill state. Ambient particles paint only on resize; a compositor animation moves the bitmap without a JavaScript frame loop and pauses while moving the board.
-- Idle edge/rune animations and expensive moving-camera glow are reduced. Labels simplify at overview zoom while branch names remain readable.
-- Native browser animations replace GSAP and Framer Motion for the small effects used here. Fonts and logos are local assets. Fonts use real WOFF2 compression (140 KB total versus 423 KB), preserving all glyphs and weights.
-
-To reproduce the browser comparison, serve `out/`, then run `node scripts/performance-check.mjs current`. It runs three cold browser pages, performs the same 80-step drag, and writes per-run and median metrics to `.artifacts/`. Measurements are specific to this machine/browser and are not universal speed guarantees. The initial comparison measured 851 KB versus 714 KB decoded JavaScript (16% less) with the larger graph. A focused 22,800-check prerequisite benchmark measured 68.72 ms for the former recursive lookup versus 4.11 ms for cached evaluation.
-
-A second optimization pass removes backdrop blurring behind persistent controls and limits continuous rune animation to the selected node. On the same 228-node graph, an isolated three-run Chromium comparison measured median node-ready time of 882 → 677 ms, pan JavaScript of 124 → 61 ms, total pan CPU of 954 → 672 ms, and sampled JS heap of 15 → 9 MB. These local headless measurements are indicative, not guarantees for every device or network; font transfer is measured separately from decoded JavaScript.
-
-## Guided progression (priorities 6 → 5 → 1 → 2 → 3)
-
-- **Zoom readability:** semantic zoom progressively reveals labels and node detail; overview connections fade so branch summaries stay readable. At the widest phone zoom, tap the Engineering summary to enter the branches.
-- **Goal paths:** the floating goal control offers Frontend, Backend, and AI Engineer routes. Each includes explicit target ratings and the full prerequisite closure. Other skills remain visible. Goals persist locally and in version-2 five-star backup exports; older backups safely load without a goal.
-- **Proficiency guidance:** each skill has a distinct practice task and five proficiency descriptions, from learning the basics to teaching and guiding others. The guide is secondary to the complete roadmap.sh description and resource links. These are self-assessment standards, not credentials.
-- **Next skills:** the Next control lists three reachable suggestions with a reason and a target proficiency. Gold dots mark them on the board. Recommendations favor concrete unlocks and respect the active goal; choosing a star rating recomputes them. Completed goals display an explicit completion message.
-- **Prerequisite tracing:** selecting a locked skill highlights all ancestors and dims unrelated paths. The inspector lists the strongest required rating for each ancestor, exact deficits, and blocked saved ratings. Inspecting ancestors retains the original target. Fit the entire path or clear it using the floating chip; Escape also clears it.
-
-Configuration: `src/lib/goals.ts` defines role targets; `src/lib/milestone-tasks.json` defines skill-specific practice tasks; `src/lib/milestones.ts` defines the shared assessment rubric. `src/lib/recommendations.ts` and `src/lib/dependencies.ts` contain deterministic, tested graph logic. No external AI service or account is needed.
-
-Run `node scripts/priorities-check.mjs` against the production preview to exercise the complete guided progression flow in addition to the existing browser checks.
-
-## SkillWeave identity
-
-The custom tree-and-stars logo was generated with the built-in imagegen tool. The original is `public/brand/skillweave-original.png`; the optimized header logo is `public/brand/skillweave-logo.webp` and the browser/touch icon is `public/brand/skillweave-icon.png`. Both the older SkillWeave and Arcana save keys are recognized and migrated without deleting the original legacy save. See `BRAND.md` for the generation prompt.
-
-## UX audit follow-up
-
-See [UX-AUDIT.md](UX-AUDIT.md) for the 29-finding resolution checklist and production browser verification. The board now labels demo data and local storage, exposes rating and prerequisite actions directly, and provides readable goal, search, legend, settings, and history controls on mobile and desktop.
-
-## Five-star proficiency
+### Proficiency stars
 
 - ★ — Learning the basics
 - ★★ — Can complete simple tasks
@@ -161,17 +236,40 @@ See [UX-AUDIT.md](UX-AUDIT.md) for the 29-finding resolution checklist and produ
 - ★★★★ — Can handle complex work
 - ★★★★★ — Can teach and guide others
 
-No filled stars means not rated. Selecting a star saves immediately; Clear removes
-that rating without erasing descendant ratings. Click prerequisites to work on them.
+An empty rating means the skill is unrated. Legacy ten-level values convert as 0 → 0; 1–2 → 1 star; 3–4 → 2; 5–6 → 3; 7–8 → 4; 9–10 → 5.
 
-Legacy progress, history, prerequisite thresholds, and goal targets use the same
-conversion: 0 → 0; 1–2 → 1 star; 3–4 → 2; 5–6 → 3; 7–8 → 4; 9–10 → 5. This keeps
-previously unlocked skills unlocked. New saves use `skillweave-progress-v2` and
-backups declare `version: 2` and `ratingScale: 5`. Version-1 backups and the older
-SkillWeave/Arcana browser saves migrate automatically; current backups are never
-converted twice. Original browser save keys are retained as legacy copies.
+## Artwork and attribution
 
-`node scripts/stars-check.mjs` verifies star previews, autosave, keyboard controls,
-clearing, persistence, prerequisite locks, preserved roadmap content, legacy-save
-migration, and the new backup format at desktop, 390px, and 320px widths. It accepts
-the same `TEST_URL` and `CHROMIUM_PATH` settings as the other browser checks.
+Technology logos come from Devicon and Simple Icons. Concept glyphs come from Lucide. Sources and licenses are in [`public/icons/NOTICE.md`](public/icons/NOTICE.md) and [`public/icons/LICENSE`](public/icons/LICENSE). Trademarks belong to their respective owners. Marcellus and Manrope are self-hosted; font licenses are in `public/fonts/`. Source artwork and the original logo render live in `design/` and are documented in [`ARTWORK.md`](ARTWORK.md) and [`BRAND.md`](BRAND.md).
+
+## Contributing
+
+Contributions are welcome.
+
+You can help by:
+
+- reporting bugs with screenshots and reproduction steps
+- proposing skill-graph, progression, or board-interaction improvements
+- tightening tests around saves, goals, and prerequisite paths
+- improving documentation
+
+If you are making a larger change, open an issue first so the direction stays aligned with the project. Keep pull requests focused, and run `npm run typecheck`, `npm test`, and `npm run build` before submitting.
+
+## License
+
+This repository does not currently include a project `LICENSE` file. Bundled icon and font licenses remain in `public/icons/` and `public/fonts/`.
+
+## Project Stats
+
+![GitHub repo size](https://img.shields.io/github/repo-size/AliAbdullahpgr/skill-tree?style=flat-square)
+![GitHub last commit](https://img.shields.io/github/last-commit/AliAbdullahpgr/skill-tree?style=flat-square)
+![GitHub issues](https://img.shields.io/github/issues/AliAbdullahpgr/skill-tree?style=flat-square)
+![GitHub pull requests](https://img.shields.io/github/issues-pr/AliAbdullahpgr/skill-tree?style=flat-square)
+
+---
+
+<div align="center">
+
+**Maintained by [AliAbdullahpgr](https://github.com/AliAbdullahpgr)**
+
+</div>
